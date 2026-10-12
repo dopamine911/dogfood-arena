@@ -1,0 +1,25 @@
+# The arena image's build context: this checkout with its `enso` submodule, plus `.git` (the
+# submodule's `.git` is a pointer into `.git/modules/enso`, and a run's `ensoBuild` is read from
+# it). Installed and generated trees are rebuilt in the image.
+node_modules
+**/node_modules
+dist-types
+coverage
+.local
+enso/site/dist
+enso/site/.astro
+enso/site/src/generated
+enso/packages/web/e2e/output
+enso/.codegraph
+enso/.fallow
+enso/.local
+
+# ⚠ Never into an image: secrets and anyone's Enso home. The container's only credential is the one
+# injected into its credentials volume (`arena container credential`).
+.env
+.env.*
+**/.env
+**/.env.*
+.enso
+**/.enso
+**/auth.json

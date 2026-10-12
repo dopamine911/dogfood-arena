@@ -1,0 +1,51 @@
+# The arena's gate, against the Enso its submodule pins (`check`), and against Enso's newest main
+# (`enso-main`), which says early when an Enso change needs the arena to adapt. Neither runs in
+# Enso's repository: the arena works alongside Enso and never blocks it.
+#
+# ⚠ `enso/` is a private repository: the checkout reads it with `ENSO_READ_TOKEN`, a token that can
+# read dopamine911/zen-harness-foundation (this repository's own GITHUB_TOKEN cannot).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.ENSO_READ_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4'
+      - run: cd enso && bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+
+  enso-main:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.ENSO_READ_TOKEN }}
+      - name: Move enso/ to Enso's main
+        run: git -C enso fetch origin main && git -C enso checkout --detach FETCH_HEAD && git -C enso log --oneline -1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4'
+      - run: cd enso && bun install --frozen-lockfile
+      - run: bun install
+      - run: bun run check

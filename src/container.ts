@@ -44,12 +44,13 @@ const CONTAINER_AGENT_DIRECTORY = arenaLoginDir({ XDG_DATA_HOME: '/home/pwuser/.
 const CONTAINER_OWNED_FLAGS = ['--home', '--out', '--chromium', '--headed', '--manual'] as const
 
 /**
- * The arguments to `docker` that build the image from the repository at `repoRoot`, its user taking
- * the building user's uid and gid (`owner`): the runs directory is a bind mount, which keeps host
- * ownership on native Linux Docker, so the container's user must be the host's to write a run.
+ * The arguments to `docker` that build the image from the arena checkout at `arenaRoot` (its `enso`
+ * submodule inside), its user taking the building user's uid and gid (`owner`): the runs directory
+ * is a bind mount, which keeps host ownership on native Linux Docker, so the container's user must
+ * be the host's to write a run.
  */
 export function containerBuildArgs(
-  repoRoot: string,
+  arenaRoot: string,
   owner: { readonly uid: number; readonly gid: number },
   image: string = ARENA_IMAGE,
 ): string[] {
@@ -60,14 +61,14 @@ export function containerBuildArgs(
   return [
     'build',
     '--file',
-    join(repoRoot, 'packages/arena/container/Dockerfile'),
+    join(arenaRoot, 'container/Dockerfile'),
     '--build-arg',
     `ARENA_UID=${owner.uid}`,
     '--build-arg',
     `ARENA_GID=${owner.gid}`,
     '--tag',
     image,
-    repoRoot,
+    arenaRoot,
   ]
 }
 

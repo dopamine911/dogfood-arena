@@ -35,6 +35,7 @@ import {
 import { collectEnsoEvidence } from '../evidence.ts'
 import { type ArenaEvidence, arenaEvidenceRowOf, foldArenaManifest } from '../manifest.ts'
 import {
+  ARENA_REPOSITORY,
   ARENA_SCENARIOS,
   arenaActCommand,
   arenaBrief,
@@ -1083,6 +1084,13 @@ test('the runner gets the assignment alone, and its review is a prompt of its ow
   expect(review).toContain('# Phase 1: review the experience')
   expect(review).toContain('# Phase 2: file the bugs')
   expect(review).not.toContain('Phase 3')
+})
+
+test('Enso’s defects are filed in the Enso the run tested; the bench’s own faults in the arena’s repository', () => {
+  const review = arenaReviewBrief({ runDirectory: '/runs/r', repository: 'owner/enso' }, 'other')
+  expect(review).toContain('Bugs go to\n`owner/enso`')
+  expect(review).toContain(`file it in \`${ARENA_REPOSITORY}\` instead, titled \`[arena]`)
+  expect(ARENA_REPOSITORY).not.toBe('owner/enso')
 })
 
 // ⚠ #680: a tree agent never saw the page, so a review must not take its account as a judgment of how

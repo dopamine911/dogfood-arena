@@ -1,10 +1,12 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./enso/tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist-types",
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
     "rootDir": ".",
     "types": ["bun"]
   },
-  "include": ["src/**/*.ts"],
-  "references": [{ "path": "../core" }]
+  "include": ["src/**/*.ts", "oxlint.config.ts"]
 }

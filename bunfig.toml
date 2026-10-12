@@ -1,0 +1,4 @@
+# ⚠ `root = "src"`: the `enso` submodule is a whole Enso checkout with its own suite, and `bun test`
+# from here would run it too. Enso's tests are Enso's gate; this repository runs the arena's.
+[test]
+root = "src"

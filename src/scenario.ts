@@ -334,6 +334,12 @@ its account. Where a finding depends on that, say so; a visual run (\`--percepti
 }
 
 /**
+ * Where a fault in the bench itself is filed: this repository. Enso's defects go to the Enso the
+ * run tested (its checkout's `origin`), so the bench's own bugs never land in Enso's backlog.
+ */
+export const ARENA_REPOSITORY = 'dopamine911/dogfood-arena'
+
+/**
  * The review and the bugs (#556): the run's experience reviewed against its recorded evidence,
  * improvements recommended, the Enso defects filed after searching the existing issues. Part of
  * the `command` brief (`self`: the agent that did the work reviews it); on its own, the prompt for
@@ -399,6 +405,10 @@ sections:
 File a bug for each item in section 3 classified as an Enso defect. Do not file the agent's own
 mistakes or wishes the evidence does not support; those belong in the review only. Bugs go to
 \`${repository}\`, using the GitHub CLI (\`gh\`) or whatever GitHub access you have.
+
+A fault in the bench rather than in Enso (the recorder, the \`act\` actions, the brief, the score)
+is not Enso's: file it in \`${ARENA_REPOSITORY}\` instead, titled \`[arena] <what goes wrong>\`, with the
+same sections.
 
 1. **Search first.** Look for an existing issue, open or closed, that covers the same defect
    (for example \`gh issue list --repo ${repository} --state all --search "<words>"\`). If one

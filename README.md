@@ -4,6 +4,38 @@ An agent uses Enso through its real UI on an assignment, and a recorder outside 
 evidence (#556). The agent is a *user* of Enso: it reaches the page only through one tool, `act`,
 by what a reader of the page sees, and is told nothing about Enso's internals.
 
+## Enso, and this repository
+
+The arena tests [Enso](https://github.com/dopamine911/zen-harness-foundation) from outside it. It
+lived in Enso's repository as `packages/arena` until it was split off, so that it works alongside
+Enso but never blocks it. Enso's gate does not run the arena. When an Enso change breaks the arena,
+the breakage shows up here, against the Enso the submodule pins, and is fixed here.
+
+- **`enso/` is a git submodule pinned to one Enso commit.** A run starts that Enso (`bun run dev` in
+  `enso/`) and records its commit as the run's `ensoBuild`. `@enso/core` is linked into the same
+  tree (a workspace), so the arena reads Enso's logs, evals and on-disk layout with the readers of
+  the build it ran, never a copy that has drifted.
+- **To test a newer Enso:** `git -C enso fetch && git -C enso checkout <commit>`, then
+  `cd enso && bun install`, then commit the new pin here. To test your working Enso, check out your
+  branch in `enso/`. A run records a dirty tree as dirty.
+- **What the arena relies on from Enso:** the `enso:thread-status` UI event and
+  `THREAD_STATUS_WORDS` (the page's contract for a listener and a reader), the run-home layout
+  under `~/.enso`, and `@enso/core`'s readers. An Enso change to any of them is a change this repo
+  adapts to.
+- **Issue numbers** in code comments and in history from before the split (`#556`, `#848`, …) are
+  zen-harness-foundation's; history's messages say so in full. New ones are this repository's.
+- **Bugs:** a run's review files Enso's defects in Enso's repository (the submodule's `origin`), and
+  faults in the bench itself (`[arena] …`) here.
+
+## Setup
+
+```bash
+git clone --recurse-submodules git@github.com:dopamine911/dogfood-arena.git
+cd dogfood-arena
+bun run setup     # the submodule, Enso's own install in enso/, then the arena's
+bun run check     # format, lint (Enso's rules), typecheck, the arena's tests
+```
+
 ## Run
 
 ```bash
@@ -27,7 +59,7 @@ test is the arena's driver, which uses your login; `--thinking LEVEL`, `medium` 
 `--home DIR` (an `ENSO_HOME` to run over, shared with whatever else uses it; by default each run
 gets its own, below), `--out DIR` (`$XDG_DATA_HOME/enso/arena`, i.e. `~/.local/share/enso/arena`, by
 default; one under a `.enso` directory is refused), `--chromium PATH`,
-`--repo OWNER/NAME` (where bugs are filed: the checkout's GitHub `origin` by default),
+`--repo OWNER/NAME` (where Enso's bugs are filed: the `enso` submodule's GitHub `origin` by default),
 `--headed`, `--memory-max SIZE` and `--no-scope` (both below), and `--action-gap-ms N` (below).
 
 **How fast the agent acts (#848).** The agent runner runs a turn's actions back to back, each a few
@@ -410,7 +442,7 @@ It refuses, naming every reason at once, until the run can go:
 
 A run already in the corpus is refused with its issue. A publish cut short after its commit resumes from that commit.
 The corpus is cloned over HTTPS into `~/.local/share/enso/arena-corpus/`, signed in by gh's credential helper, as
-this checkout is.
+this repository is.
 
 ## The UI-only boundary (#584)
 

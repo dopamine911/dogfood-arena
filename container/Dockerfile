@@ -39,10 +39,14 @@ RUN mkdir -p /home/pwuser/.local/share/enso/arena-login/.enso/pi-agent /home/pwu
   && git config --global user.name "Enso Arena" \
   && git config --global user.email "arena@enso.invalid" \
   && git config --global init.defaultBranch main \
-  && git config --global --add safe.directory /app
+  && git config --global --add safe.directory /app \
+  && git config --global --add safe.directory /app/enso
 
+# The arena checkout with its `enso` submodule checked out (`bun run setup` on the host first): the
+# Enso a containerised run tests is the one the submodule pins. Enso installs its own tree, then the
+# arena links `@enso/core` into it.
 WORKDIR /app
 COPY --chown=pwuser:pwuser . .
-RUN bun install --frozen-lockfile
+RUN cd enso && bun install --frozen-lockfile && cd .. && bun install --frozen-lockfile
 
 ENTRYPOINT ["bun", "run", "arena"]

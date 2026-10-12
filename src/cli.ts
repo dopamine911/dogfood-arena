@@ -255,16 +255,22 @@ function runLimits(): { readonly idleMinutes?: number; readonly maxRestarts: num
 const operatorHome = resolve(flag('home') ?? ensoHome(process.env))
 const outDirectory = resolve(flag('out') ?? defaultArenaOut(process.env))
 const currentFile = join(outDirectory, 'current')
-const repoRoot = findRepoRoot(import.meta.url)
+/** This checkout of the arena: the container's build context. */
+const arenaRoot = findRepoRoot(import.meta.url)
+/**
+ * The Enso a run starts and reads: the `enso` submodule, pinned (`bun run setup`). `@enso/core`
+ * resolves into the same tree (a workspace link), so a run's readers are always the build it ran.
+ */
+const ensoRoot = join(arenaRoot, 'enso')
 
-/** Where bugs are filed: `--repo`, else the checkout's GitHub `origin`, else left for the brief to ask. */
+/** Where Enso's bugs are filed: `--repo`, else the Enso checkout's GitHub `origin`, else left for the brief to ask. */
 function bugRepository(): string | undefined {
   const named = flag('repo')
   if (named !== undefined) return named
   // Without a hook's repository variables: run under another repository's hook,
   // the origin read would be that repository's, and bugs would be filed there.
   const origin = spawnSync('git', ['remote', 'get-url', 'origin'], {
-    cwd: repoRoot,
+    cwd: ensoRoot,
     env: gitChildEnvironment(),
     encoding: 'utf8',
   })
@@ -800,7 +806,7 @@ async function startRun(
   try {
     const options = runOptionsOf(rest, {
       scenario,
-      repoRoot,
+      repoRoot: ensoRoot,
       runDirectory,
       home,
       limits: runLimits(),
@@ -1006,7 +1012,7 @@ function login(): void {
 if (import.meta.main) {
   switch (command) {
     case 'container':
-      process.exitCode = await runContainerCommand(rest, { repoRoot, defaultOut: outDirectory })
+      process.exitCode = await runContainerCommand(rest, { repoRoot: arenaRoot, defaultOut: outDirectory })
       break
     case 'start':
       await start()
