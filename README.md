@@ -6,7 +6,7 @@ by what a reader of the page sees, and is told nothing about Enso's internals.
 
 ## Enso, and this repository
 
-The arena tests [Enso](https://github.com/dopamine911/zen-harness-foundation) from outside it. It
+The arena tests [Enso](https://github.com/dopamine911/enso-harness) from outside it. It
 lived in Enso's repository as `packages/arena` until it was split off, so that it works alongside
 Enso but never blocks it. Enso's gate does not run the arena. When an Enso change breaks the arena,
 the breakage shows up here, against the Enso the submodule pins, and is fixed here.
@@ -427,7 +427,7 @@ another). `--dry-run` prints what would go, the issue's body included, and touch
 - **Labels:** `scenario:`, `model:`, `perception:`, `verdict:`, and `finding:` for each class of finding the run has.
   `gh issue list -R dopamine911/enso-dogfood-corpus --label finding:undiscoverable` is every run with one.
 - **Backlinks:** each product issue a finding maps to gets a comment linking the run issue. Product defects stay in
-  this repository: the corpus is the evidence.
+  Enso's repository: the corpus is the evidence.
 
 It refuses, naming every reason at once, until the run can go:
 
@@ -471,7 +471,7 @@ in Enso's records.
 |---|---|
 | `project/` | the fresh git repository the run opened in Enso. It usually stays empty: each Enso thread works in its own tree (below), not in this checkout |
 | `.enso/projects/<project id>/trees/<thread id>/` | **the application outcome**: what each thread built, one tree per thread (a compare or a fork has several). Open its `index.html`, or use the thread's Preview. The history of each tree is the snapshot store beside it, `…/snapshots/` |
-| `.enso/` | the run's own Enso home: its threads, sessions and logs as Enso wrote them (unredacted), and links to your login. Share `enso/evidence/`, not this |
+| `.enso/` | the run's own Enso home: its threads, sessions and logs as Enso wrote them (unredacted), and links to the arena's login and your `secrets.env`. Share `enso/evidence/`, not this |
 | `timeline.jsonl` | one line per event, wall clock + elapsed + URL + the thread the URL names |
 | `screenshots/` | JPEG (quality 80, #740): one every 30 s (`sample`), plus one per error, dialog, navigation, failed action, page crash, Enso exit. A sample is not written when neither the page's picture nor the workspaces' fingerprint changed since the last sample: the timeline has a `sample-skipped` line naming that sample instead. A shot that could not be taken is a `recorder-error` line instead. The run's browser asks for reduced motion, so Enso's status dots stand still |
 | `trace/trace-NNN.zip` | the Playwright trace in five-minute chunks (`bunx playwright show-trace <zip>`): actions, DOM snapshots and the network. No screencast (#736): the viewer's filmstrip is empty, and `screenshots/` is the run's picture. A wait until change snapshots the page's accessibility tree only when the page's own count of its changes moved (#740), and reads that count over DevTools, which the trace does not record. While the run is live, `trace/.work` holds the chunk being written; it is removed at the stop |
